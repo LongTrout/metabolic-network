@@ -2295,21 +2295,29 @@ function drawMembraneProteins(list, groupsShown, size=1) {
   }
 }
 
-// Leave the whole membrane projection visible beside its structure card.
-function proteinPopupBounds(anchor,key) {
-  const bounds={left:anchor.x-18,right:anchor.x+18,top:anchor.y-18,bottom:anchor.y+18};
-  const hit=key && proteinHits.find(item=>item.key===key);
-  if(!hit?.surface)return bounds;
+// Use the same rotated projection for label placement and the structure card.
+function proteinBounds(hit,padding=0) {
+  const anchor=hit.p;
+  const bounds=nameBox(anchor,0,0);
   const {x,y,w,h}=hit.surface;
   const cos=Math.cos(hit.angle),sin=Math.sin(hit.angle);
   for(const u of [x,x+w])for(const v of [y,y+h]){
     const px=anchor.x+u*cos-v*sin,py=anchor.y+u*sin+v*cos;
-    bounds.left=Math.min(bounds.left,px-10);
-    bounds.right=Math.max(bounds.right,px+10);
-    bounds.top=Math.min(bounds.top,py-10);
-    bounds.bottom=Math.max(bounds.bottom,py+10);
+    bounds.left=Math.min(bounds.left,px-padding);
+    bounds.right=Math.max(bounds.right,px+padding);
+    bounds.top=Math.min(bounds.top,py-padding);
+    bounds.bottom=Math.max(bounds.bottom,py+padding);
   }
   return bounds;
+}
+
+function proteinPopupBounds(anchor,key) {
+  const hit=key && proteinHits.find(item=>item.key===key);
+  const bounds=nameBox(anchor,36,36);
+  if(!hit?.surface)return bounds;
+  const model=proteinBounds(hit,10);
+  return {left:Math.min(bounds.left,model.left),right:Math.max(bounds.right,model.right),
+    top:Math.min(bounds.top,model.top),bottom:Math.max(bounds.bottom,model.bottom)};
 }
 
 function hitMembraneProtein(x,y) {
@@ -2823,11 +2831,18 @@ function layoutLabels(candidates,occupied) {
   const sizes=candidates.filter(c=>!c.button.hidden).map(c=>
     ({...c,w:c.button.offsetWidth+4,h:c.button.offsetHeight+2}));
   const top=controlsBottom()+4;
+  const models=proteinHits.filter(hit=>hit.surface).map(hit=>proteinBounds(hit));
   for(const {button,p,opacity,offset,w,h,leader} of sizes) {
-    const x=leader ? clamp(p.x,w/2+5,width-w/2-5) : p.x,y=p.y+offset*clamp(mapFrame().scale*camera.zoom/22,.75,3.5);
-    const box=nameBox({x,y},w,h);
+    const x=leader ? clamp(p.x,w/2+5,width-w/2-5) : p.x;
+    let y=p.y+offset*clamp(mapFrame().scale*camera.zoom/22,.75,3.5);
+    let box=nameBox({x,y},w,h);
+    const model=models.find(m=>boxesTouch(box,m,2));
+    if(model && button.dataset.type==="reaction"){
+      y=model.top-h/2-4;
+      box=nameBox({x,y},w,h);
+    }
     if(box.left<3 || box.right>width-3 || box.top<top || box.bottom>height-28 ||
-      occupied.some(other=>boxesTouch(box,other,1))) {
+      models.some(m=>boxesTouch(box,m,2)) || occupied.some(other=>boxesTouch(box,other,1))) {
       button.hidden=true;
       continue;
     }
@@ -3282,13 +3297,18 @@ const plantPhotosystems = {
   CF1: pdb("6FKF","Chloroplast F₀F₁ ATP synthase","Spinach","Plant reference","CF₁")
 };
 const plantRubisco = pdb("8RUC","Rubisco","Spinach","Plant reference, activated with an analogue bound");
+// Keep the mitochondrial homolog separate from the chloroplast ATP synthase.
+// Reuse the measured coordinates and membrane anchor, retaining the source species.
+function plantMitoReference(model, plantQuery) {
+  return {...model, plantQuery, form:"Mitochondrial homolog shown for comparison. Plant subunit composition differs."};
+}
 const plantProteinReferences = {
   "Complex I": [pdb("7A23","Complex I","Brassica oleracea","Plant mitochondrial reference","I")],
   "PRPP synthetase": [pdbLookup("Plant PRPP synthetase","plant ribose phosphate pyrophosphokinase")],
-  "Complex II": [pdbLookup("Plant complex II · Succinate dehydrogenase","plant succinate dehydrogenase")],
+  "Complex II": [plantMitoReference(humanRespiratory.II,"plant mitochondrial succinate dehydrogenase")],
   "Complex III": [pdb("7JRP","Complex III","Mung bean","Complex III₂ extracted from the III₂–IV supercomplex","III")],
   "Complex IV": [pdb("7JRO","Complex IV","Mung bean","Isolated cytochrome c oxidase","IV")],
-  "ATP synthase": [pdbLookup("Plant mitochondrial ATP synthase","plant mitochondrial ATP synthase","V")],
+  "ATP synthase": [plantMitoReference(humanRespiratory.V,"plant mitochondrial ATP synthase")],
   PSII: [plantPhotosystems.PSII],
   "PSII (M)": [plantPhotosystems.PSII],
   "Cyt b₆f": [plantPhotosystems.b6f],
@@ -3365,7 +3385,7 @@ document.querySelector(".map-key").addEventListener("click",changeProteinStyle);
 inspector.addEventListener("click",changeProteinStyle);
 
 function proteinReferenceRow(entry) {
-  const {id,accession,name,organism,form,query}=entry;
+  const {id,accession,name,organism,form,query,plantQuery}=entry;
   const description=[organism,form].filter(Boolean).join(" · ");
   const archive="https://www.rcsb.org";
   const link=(url, label)=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`;
@@ -3373,6 +3393,7 @@ function proteinReferenceRow(entry) {
     ? link(`${archive}/structure/${id}`,`PDB ${id}`)+link(`${archive}/3d-view/${id}`,"3D view")
     : accession ? link(`https://alphafold.ebi.ac.uk/entry/${accession}`,"AlphaFold DB")
     : link(`${archive}/search?q=${encodeURIComponent(query)}`,"Search RCSB PDB");
+  const plantLink=plantQuery ? link(`${archive}/search?q=${encodeURIComponent(plantQuery)}`,"Search plant structures") : "";
   const model=id || accession;
   const projection=proteinProjection(model);
   const depiction=projection ? `<figure class="protein-preview" data-model="${model}">
@@ -3381,7 +3402,7 @@ function proteinReferenceRow(entry) {
       ${id ? "Experimental coordinates · PDB " + id : "Predicted coordinates · " + accession}</figcaption></figure>` : "";
   return `<li><span class="protein-name">${escapeProteinText(name)}</span>
     ${description ? `<small>${escapeProteinText(description)}</small>` : ""}
-    ${depiction}<div class="protein-links">${links}</div></li>`;
+    ${depiction}<div class="protein-links">${links}${plantLink}</div></li>`;
 }
 
 function matchPlantProteinCode(isPlant, code) {
@@ -5333,7 +5354,7 @@ const PLANT_LEAF_SCENE = (function () {
   // Thylakoid & Plant Mitochondrion transmembrane complexes
   expandC3Leaf(pNodes,pReactions,{stroma,thylMem,cyt,mitoM,mitoImm,perox});
   expandPlantRespiratoryChain(pNodes,pReactions,"qh2_p","atpM_p","c3",[
-    [20.7,-10.65],[24.35,-7.55],[26.5,-9.2],[24.35,-10.87]
+    [20.57,-10.88],[24.35,-7.55],[26.5,-9.2],[24.8,-10.87]
   ]);
   for(const r of pReactions) {
     if(r.pathway==="Calvin–Benson cycle")r.textbook=plantTextbook.calvin;
@@ -5350,7 +5371,7 @@ const PLANT_LEAF_SCENE = (function () {
   const plantMitoComplexes = [
     { code: "Complex II",   label: "II",  x: 13.6, y: -10.05,kind: "peri", hPump: null, hDir: null, fill: "#d8e4f5", stroke: "#5d7ead" },
     { code: "Complex I",    label: "I",   x: 10.05, y: -10.05, kind: "L",     hPump: "4H⁺", hDir: "down", fill: "#dfd9f3", stroke: "#7868ad" },
-    { code: "Complex III", label: "III", x: 18.8, y: -10.05, kind: "dimer", hPump: "4H⁺", hDir: "down", fill: "#dfd9f3", stroke: "#7868ad" },
+    { code: "Complex III", label: "III", x: 18.25, y: -10.05, kind: "dimer", hPump: "4H⁺", hDir: "down", fill: "#dfd9f3", stroke: "#7868ad" },
     { code: "Complex IV", label: "IV",  x: 22.25, y: -10.05, kind: "trans", hPump: "2H⁺", hDir: "down", fill: "#dfd9f3", stroke: "#7868ad" },
     { code: "ATP synthase", label: "V",   x: 25.2, y: -10.05, kind: "atp",   hPump: "H⁺",  hDir: "up",   fill: "#d6efe6", stroke: "#468f7c" }
   ];
@@ -5856,7 +5877,7 @@ const PLANT_SEED_SCENE = (function () {
     oaa_m:   { name: "Oxaloacetate", label: "Oxaloacetate (matrix)", group: "core", position: [6.8, -6.2, 0], location: mitoM },
     nadh_s:  { name: "NADH", label: "NADH (matrix)", group: "energy", position: [9.4, -6.6, 0], location: mitoM, anchor: true },
     qh2_s:   { name: "Ubiquinol", label: "QH₂", group: "energy", position: [12.2, -8.3, 0], location: mitoImm },
-    atp_s:   { name: "ATP", label: "ATP (matrix)", group: "energy", position: [15.4, -6.4, 0], location: mitoM, anchor: true },
+    atp_s:   { name: "ATP", label: "ATP (matrix)", group: "energy", position: [18.25, -6.1, 0], location: mitoM, anchor: true },
 
     // --- Cytosol: Gluconeogenesis -> Sucrose ---
     mal_c:   { name: "L-Malate", label: "L-Malate (cytosol)", group: "carb", position: [1.0, -4.2, 0], location: cyt, anchor: true },
@@ -5916,7 +5937,7 @@ const PLANT_SEED_SCENE = (function () {
 
   expandOilseed(sNodes,sReactions,{glyox,cyt,mitoM});
   expandPlantRespiratoryChain(sNodes,sReactions,"qh2_s","atp_s","seed",[
-    [15.65,-9.25],[18.85,-7.0],[18.45,-7.78],[18.7,-9.77]
+    [15.0,-9.25],[15.85,-6.2],[16.95,-7.38],[18.05,-9.58]
   ]);
   for(const r of sReactions) if(/Glyoxylate|Glyoxysomal|Lipid body|Mitochondrial relay/.test(r.pathway)) r.textbook=plantTextbook.glyoxysome;
 
@@ -5924,8 +5945,8 @@ const PLANT_SEED_SCENE = (function () {
     { code: "Complex I",    label: "I",   x: 9.8,  y: -8.3, kind: "L",     hPump: "4H⁺", hDir: "down", fill: "#dfd9f3", stroke: "#7868ad" },
     { code: "Complex II",   label: "II",  x: 11.22, y: -8.3, kind: "peri",  hPump: null,  hDir: null,   fill: "#d8e4f5", stroke: "#5d7ead" },
     { code: "Complex III", label: "III", x: 13.26, y: -8.3, kind: "dimer", hPump: "4H⁺", hDir: "down", fill: "#dfd9f3", stroke: "#7868ad" },
-    { code: "Complex IV", label: "IV",  x: 16.95,y: -8.3, kind: "trans", hPump: "2H⁺", hDir: "down", fill: "#dfd9f3", stroke: "#7868ad" },
-    { code: "ATP synthase", label: "V",   x: 19.05,y: -8.3, kind: "atp",   hPump: "H⁺",  hDir: "up",   fill: "#d6efe6", stroke: "#468f7c" }
+    { code: "Complex IV", label: "IV",  x: 16.2,y: -8.3, kind: "trans", hPump: "2H⁺", hDir: "down", fill: "#dfd9f3", stroke: "#7868ad" },
+    { code: "ATP synthase", label: "V",   x: 18.25,y: -8.26, kind: "atp",   hPump: "H⁺",  hDir: "up",   fill: "#d6efe6", stroke: "#468f7c" }
   ];
 
   const sAnatomy = {
@@ -8404,8 +8425,10 @@ function rebuildSceneDOM(scene) {
   // 6. Update Map key
   const mk = document.querySelector(".map-key");
   if (mk) {
+    const homologs = reactions.flatMap(r => proteinEntries(r).filter(e => e.plantQuery).map(e => e.glyph));
     mk.innerHTML = `<summary>Map key</summary>
       <div class="protein-setting"><strong>Protein display</strong>${proteinStyleControl()}</div>
+      ${homologs.length ? `<p>Human structures illustrate plant mitochondrial complexes ${homologs.join(" and ")}. Click either complex for its PDB entry.</p>` : ""}
       <div class="key">${scene.mapKeyHtml}`;
   }
 
