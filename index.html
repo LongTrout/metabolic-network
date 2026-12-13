@@ -1323,7 +1323,7 @@ N("ser","L-Serine","amino",-9.6,1.6,cytosol,{anchor:true});
 N("glycine","Glycine","amino",-12.6,1.6,cytosol,{label:"Glycine",info:"Supplies C4, C5 and N7 of the purine ring (GART), condenses with succinyl-CoA for heme synthesis (ALAS1), and participates in glutathione & one-carbon metabolism."});
 N("mthf","5,10-Methylene-THF","amino",-11.2,-0.4,cytosol,{label:"5,10-Methylene-THF",info:"One-carbon carrier derived from serine via SHMT; supplies the methyl group of dTMP and formyl-THF for purine assembly."});
 N("cys","L-Cysteine","amino",-9.6,-1.4,cytosol,{info:"Synthesised in liver from serine and methionine-derived homocysteine via transsulfuration (CBS, CTH); rate-limiting precursor for glutathione."});
-N("gsh","Glutathione (GSH)","amino",-12.6,-2.4,cytosol,{label:"Glutathione (GSH)",info:"Major hepatic tripeptide antioxidant (γ-Glu–Cys–Gly) that reduces peroxides using PPP-derived NADPH."});
+N("gsh","Glutathione (GSH)","amino",-12.6,-2.4,cytosol,{label:"Glutathione (GSH)",info:"Glutathione peroxidase uses GSH to reduce peroxides, forming GSSG. Glutathione reductase (GSR) uses NADPH to convert GSSG back to two GSH molecules."});
 N("alaHeme","δ-Aminolevulinate","amino",5.9,-3.4,matrix,{label:"δ-ALA → Heme",info:"First committed intermediate of hepatic heme biosynthesis (ALAS1 in matrix: glycine + succinyl-CoA), linking the TCA cycle to cytochrome and hemoglobin porphyrins."});
 
 N("gluC","L-Glutamate","amino",-2.2,-9.2,cytosol,{label:"Glutamate (cytosol)",anchor:true});
@@ -1409,7 +1409,7 @@ Object.assign(moleculeForNode,{
 // ---- Reactions ----
 // crossType (optional): "carbon" | "nitrogen" | "redox" | "energy" for cross-pathway coupling categorization
 // multi (optional): true for condensed multi-step arrows; steps: array of constituent enzyme steps
-R("g6p","g1p","PGM1","Phosphoglucomutase","Glucose 6-phosphate ⇌ glucose 1-phosphate",cytosol,{pathway:"Glycogen metabolism",rev:true,cofactor:"Mg²⁺; glucose 1,6-bisphosphate (primer)",catalytic:"Active-site phosphoserine",kegg:"hsa00500",mode:"amph",links:["glycogen"]});
+R("g6p","g1p","PGM1","Phosphoglucomutase","Glucose 6-phosphate ⇌ glucose 1-phosphate",cytosol,{pathway:"Glycogen metabolism",rev:true,cofactor:"Mg²⁺; glucose 1,6-bisphosphate (primer)",catalytic:"Active-site phosphoserine",kegg:"hsa00500",mode:"amph"});
 R("g1p","udpg","UGP2","UDP-glucose pyrophosphorylase","Glucose 1-phosphate + UTP → UDP-glucose + PPᵢ",cytosol,{pathway:"Glycogen synthesis",cofactor:"Mg²⁺",kegg:"hsa00520",mode:"ana",links:["utp"],crossType:"energy",note:"UTP activates glucose 1-phosphate; hydrolysis of PPᵢ makes glycogen precursor activation effectively irreversible."});
 R("udpg","glycogen","GYS2","Glycogen synthase (liver)","UDP-glucose + glycogen(n) → glycogen(n+1) + UDP",cytosol,{pathway:"Glycogen synthesis",cofactor:"Glycogenin primer",kegg:"hsa00500",mode:"ana"});
 R("glycogen","g1p","PYGL","Glycogen phosphorylase (liver)","Glycogen(n) + Pᵢ → glycogen(n−1) + glucose 1-phosphate",cytosol,{pathway:"Glycogenolysis",cofactor:"Pyridoxal phosphate (general acid–base catalyst)",bend:-.38,kegg:"hsa00500",mode:"cat",note:"Phosphorolysis conserves glycosidic bond energy, releasing a phosphorylated hexose without consuming ATP."});
@@ -1432,7 +1432,7 @@ R("pg3","ser","PHGDH","Serine biosynthesis (3 steps)","3-Phosphoglycerate + NAD�
 R("ser","glycine","SHMT","Serine hydroxymethyltransferase","L-Serine + tetrahydrofolate ⇌ glycine + 5,10-methylene-THF + H₂O",cytosol,{group:"amino",pathway:"One-carbon metabolism",rev:true,cofactor:"Pyridoxal phosphate; tetrahydrofolate",output:"mthf",kegg:"hsa00260",mode:"amph"});
 R("ser","pyrC","SDS","Serine dehydratase","L-Serine → pyruvate + NH₄⁺",cytosol,{group:"amino",pathway:"Amino acid catabolism",cofactor:"Pyridoxal phosphate",bend:.3,kegg:"hsa00260",mode:"cat",crossType:"carbon"});
 R("ser","cys","CBS / CTH","Transsulfuration (2 steps)","L-Serine + L-homocysteine (from methionine) → cystathionine → L-cysteine + α-ketobutyrate + NH₄⁺",cytosol,{group:"amino",pathway:"Sulfur amino acid metabolism",cofactor:"Pyridoxal phosphate (PLP); heme (CBS)",kegg:"hsa00270",mode:"ana",multi:true,steps:["1. CBS (cystathionine β-synthase): L-serine + L-homocysteine → L-cystathionine + H₂O","2. CTH (cystathionine γ-lyase): L-cystathionine + H₂O → L-cysteine + α-ketobutyrate + NH₄⁺"],note:"Hepatic transsulfuration supplies cysteine from serine and methionine-cycle homocysteine."});
-R("cys","gsh","GCL / GSS","Glutathione synthesis (2 steps)","L-Glutamate + L-cysteine + glycine + 2 ATP → glutathione (GSH) + 2 ADP + 2 Pᵢ",cytosol,{group:"amino",pathway:"Antioxidant defense",cofactor:"Mg²⁺",input:"glycine",kegg:"hsa00480",mode:"ana",links:["gluC","nadph"],crossType:"redox",multi:true,steps:["1. GCLC/GCLM (glutamate–cysteine ligase): L-glutamate + L-cysteine + ATP → γ-glutamylcysteine + ADP + Pᵢ","2. GSS (glutathione synthetase): γ-glutamylcysteine + glycine + ATP → glutathione (GSH) + ADP + Pᵢ"],note:"Liver is the primary producer of glutathione, regenerated from GSSG using PPP-derived NADPH."});
+R("cys","gsh","GCL / GSS","Glutathione synthesis (2 steps)","L-Glutamate + L-cysteine + glycine + 2 ATP → glutathione (GSH) + 2 ADP + 2 Pᵢ",cytosol,{group:"amino",pathway:"Antioxidant defense",cofactor:"Mg²⁺",input:"glycine",kegg:"hsa00480",mode:"ana",links:["gluC"],multi:true,steps:["1. GCLC/GCLM (glutamate–cysteine ligase): L-glutamate + L-cysteine + ATP → γ-glutamylcysteine + ADP + Pᵢ","2. GSS (glutathione synthetase): γ-glutamylcysteine + glycine + ATP → glutathione (GSH) + ADP + Pᵢ"],note:"GCL and GSS each use one ATP to synthesize GSH. NADPH is used in a separate recycling reaction catalyzed by glutathione reductase (GSR). GSSG + NADPH + H⁺ → 2 GSH + NADP⁺."});
 
 R("acoaC","mcoa","ACACA","Acetyl-CoA carboxylase","Acetyl-CoA + HCO₃⁻ + ATP → malonyl-CoA + ADP + Pᵢ + H⁺",cytosol,{group:"lipid",pathway:"Fatty acid synthesis",cofactor:"Biotin (covalently linked); Mg²⁺",kegg:"hsa00061",mode:"ana",note:"Committed, rate-limiting step of fatty acid synthesis; polymerises into active filaments in the presence of citrate."});
 // One mammalian type I synthase, with separate reactions for loading,
@@ -2035,7 +2035,7 @@ Object.assign(chemistry, {
   "chol:chole": {left:[["chol","oh a5"]], right:[["chole","est a5"]], change:"ACAT2/SOAT2 esterifies the 3β-hydroxyl of cholesterol with a long-chain fatty acyl-CoA."},
   "scoa:alaHeme": {left:[["scoa","a a-b"],["gly","c1 c2"]], right:[["alaHeme","c1-c2 c2"],["co2","b"]], change:"PLP-dependent ALAS1 condenses glycine onto the succinyl carbonyl with loss of CoA-SH and CO₂, forming δ-aminolevulinate."},
   "ser:cys": {left:[["ser","c0 c0-c1"]], right:[["cys","c0 c0-c1"]], change:"Two-step transsulfuration (CBS, CTH) replaces the β-hydroxyl of serine with the thiol sulfur donated by homocysteine."},
-  "cys:gsh": {left:[["cys","c2-c3"],["gly","c0"]], right:[["gsh","c0 c2"]], change:"Two ATP-dependent peptide ligations join glutamate (γ-carboxyl), cysteine and glycine into glutathione (GSH)."},
+  "cys:gsh": {left:[["cys","s2 c3"],["glu","e"],["gly","c0"]], right:[["gsh","c0 c2"]], change:"Two ATP-dependent peptide ligations join glutamate (γ-carboxyl), cysteine and glycine into glutathione (GSH)."},
   "gluC:proC": {left:[["glu","b-n e"]], right:[["pro","n c5 n-c2"]], change:"Reduction of the γ-carboxylate followed by spontaneous cyclisation and NADPH reduction forms the five-membered pyrrolidine ring of L-proline."},
   "aspC:asnC": {left:[["asp","d"]], right:[["asn","c0 c0-c1"]], change:"ATP activates the β-carboxylate of aspartate and glutamine's amide nitrogen forms the asparagine side-chain amide."},
   "ade:amp": {left:[["ade","n9"],["prpp","c1 c1s"]], right:[["amp","n9 rib n9-rib"]], change:"APRT attaches free adenine directly to C1 of PRPP, salvaging AMP in a single step."},
@@ -2204,7 +2204,7 @@ const guide=[
   ["Citrate–pyruvate shuttle & NADPH","Excess matrix citrate exits via SLC25A1, ACLY supplies cytosolic acetyl-CoA for lipids, and malic enzyme (ME1) returns malate to pyruvate while generating NADPH.","ME1"],
   ["Glucose 6-phosphate branch point","One hub branches into glycolysis, glycogen storage, oxidative PPP, or ER hydrolysis (G6PC1) for blood glucose release.","G6PD"],
   ["Dietary fructose & galactose entry","Hepatic KHK phosphorylates fructose (bypassing PFK-1) and the Leloir pathway converts galactose into glucose 1-phosphate.","KHK"],
-  ["Pentose phosphate pathway","Oxidative PPP supplies NADPH for fatty acid synthase, HMGCR, glutathione and ribonucleotide reductase, while ribose 5-P becomes PRPP for nucleotides.","PRPS1"],
+  ["Pentose phosphate pathway","The oxidative PPP supplies NADPH for fatty acid synthesis, HMG-CoA reduction, glutathione recycling and ribonucleotide reduction. Ribose 5-P supplies PRPP for nucleotide synthesis.","PRPS1"],
   ["Malonyl-CoA blocks CPT1","Fatty acid synthesis and β-oxidation are mutually exclusive: malonyl-CoA inhibits CPT1, preventing a futile synthesis/oxidation cycle.","CPT1"],
   ["Fat oxidation: TCA cycle or ketogenesis","β-Oxidation yields acetyl-CoA and NADH. During fasting, excess acetyl-CoA diverts via HMGCS2 into ketone bodies for brain and muscle.","HMGCS2"],
   ["Glycerol, TAG, phospholipids & bile","Adipose glycerol enters via hepatic GK → G3P → DHAP; DAG feeds both TAG and phosphatidylcholine (via CTP), while liver CYP7A1 disposes cholesterol into bile acids.","CYP7A1"],
@@ -6742,7 +6742,8 @@ const CAM_LEAF_SCENE=(()=>{
     ["camOaa","Oxaloacetate",-6.6,8.5,"oaa"],
     ["camMalNight","L-Malate",-1.7,8.6,"mal","Malate (night, cytosol)"],
     ["camMalDay","L-Malate",4.1,1.0,"mal","Malate (day, cytosol)"],
-    ["camPyr","Pyruvate",-.5,1.0,"pyr","Pyruvate (day)"],
+    ["camPyr","Pyruvate",-.5,1.0,"pyr","Pyruvate (day)",
+      "Three of malate’s four carbons remain in pyruvate. In this CAM model, pyruvate phosphate dikinase (PPDK) converts pyruvate to PEP. Gluconeogenesis then replenishes chloroplast starch, which supplies PEP the following night."],
     ["camCo2","Carbon dioxide",-5.2,1.05,"co2","CO₂ from malate"]
   ]);
   add(vac,"core",[
@@ -6754,7 +6755,8 @@ const CAM_LEAF_SCENE=(()=>{
     ["camPg3","3-Phosphoglycerate",-5.5,-3.1,"pg3","3-PG"],
     ["camGap","D-Glyceraldehyde 3-phosphate",-5.6,-5.65,"gap","GAP"],
     ["camRu5","D-Ribulose 5-phosphate",-10.7,-5.65,"ru5p","Ribulose 5-P"],
-    ["camStarch","Starch",1.2,-4.0,"starch","Starch reserve"]
+    ["camStarch","Starch",1.2,-4.0,"starch","Starch reserve",
+      "Daytime starch formation draws on newly fixed carbon and carbon recycled from pyruvate. At night, starch breakdown supplies PEP for the next round of CO₂ capture."]
   ]);
   add(str,"energy",[
     ["camNadph","NADPH",-.8,-7.0,"nadph","NADPH (stroma)"],
@@ -6787,7 +6789,7 @@ const CAM_LEAF_SCENE=(()=>{
       "Malic acid equivalents (vacuole) → L-malate (cytosol)",{transport:true,where:"Tonoplast",mode:"cat"}],
     ["camMalDay","camPyr","NADP-ME (CAM)","NADP-dependent malic enzyme",
       "L-Malate + NADP⁺ → pyruvate + CO₂ + NADPH",{output:"camCo2",mode:"cat",
-        note:"Stomata are largely closed during the day in this model. Released CO₂ supplies Rubisco."}]
+        note:"NADP-malic enzyme releases one carbon as CO₂ for Rubisco. The remaining three form pyruvate. PPDK converts this pyruvate to PEP for gluconeogenesis and starch replenishment."}]
   ]);
   steps(calvin,str,"calvin",[
     ["camRuBP","camPg3","Rubisco","Ribulose-1,5-bisphosphate carboxylase",
@@ -6803,7 +6805,7 @@ const CAM_LEAF_SCENE=(()=>{
       "Ribulose 5-P + ATP → ribulose 1,5-BP + ADP",{links:["camAtp"],mode:"ana",cofactor:"Mg²⁺"}],
     ["camGap","camStarch","Starch synthesis (CAM)","Replenishment of chloroplast starch",
       "Triose phosphates → hexose phosphates → ADP-glucose → starch",{multi:true,mode:"ana",
-        note:"ADP-glucose pyrophosphorylase and starch synthase store photosynthetic carbon for the next night."}]
+        note:"The arrow follows triose phosphate from the Calvin cycle. Pyruvate from malate also supplies carbon via PPDK and gluconeogenesis. Both routes feed the hexose phosphate pool used to make starch."}]
   ]);
   steps(light,thy,"light",[
     ["camWater","camPq","PSII","Photosystem II",
@@ -6863,7 +6865,7 @@ const CAM_LEAF_SCENE=(()=>{
     nodes,reactions,anatomy,zones,pathwayCaptions:[],controls:[],hormones,
     guide:[
       ["Night fixation","PEP carboxylase captures inorganic carbon, and the vacuole stores it as malic acid.","PEPC (CAM)"],
-      ["Daytime CO₂ release","NADP-malic enzyme releases CO₂ from malate to supply Rubisco while the stomata are largely closed.","NADP-ME (CAM)"],
+      ["Daytime CO₂ release","Malate yields CO₂ for Rubisco and a three-carbon pyruvate. PPDK converts pyruvate to PEP, and gluconeogenesis returns that carbon to starch.","NADP-ME (CAM)"],
       ["Calvin–Benson cycle","The chloroplast uses light-derived ATP and NADPH to assimilate CO₂. Some of the triose phosphate replenishes starch.","Rubisco"]
     ],
     pathwayCatalog:[
@@ -7638,7 +7640,7 @@ const camHubs=[
   ],calvinLabel),
   hub("camAcid","Malate · night and day","Lehninger, Ch. 20 · CAM",[
     choice("Night","@camAir|CO₂ entry|CA (CAM)|PEPC (CAM)|MDH (CAM)|Vacuolar malate storage","Capture CO₂ while stomata are open","PEPC uses bicarbonate and PEP to form oxaloacetate. Reduction gives malate, stored as malic acid in the vacuole overnight.","PEPC (CAM)"),
-    choice("Day","Vacuolar malate release|NADP-ME (CAM)>camCo2|Rubisco|PGK / NADP-GAPDH (CAM)","Release CO₂ inside the same cell","Malate leaves the vacuole. In this malic enzyme example, decarboxylation concentrates CO₂ near Rubisco while stomata remain largely closed.","NADP-ME (CAM)")
+    choice("Day","Vacuolar malate release|NADP-ME (CAM)>camCo2|Rubisco|PGK / NADP-GAPDH (CAM)","Release CO₂ inside the same cell","With stomata largely closed, malate leaves the vacuole. The trace follows the CO₂ released to Rubisco. The other three carbons remain in pyruvate, which PPDK converts to PEP for starch replenishment via gluconeogenesis.","NADP-ME (CAM)")
   ],"Time-separated stages"),
   hub("camPq","Photochemistry · CAM",lightSource+" • Lehninger, Ch. 20",[
     choice("NADPH","@camWater|PSII|b₆f / PSI / FNR (CAM)|PGK / NADP-GAPDH (CAM)","Reduce fixed carbon","Daylight supplies reducing equivalents for the conversion of 3-PG to GAP. No new photosynthetic NADPH is made at night.","b₆f / PSI / FNR (CAM)"),
@@ -8677,7 +8679,7 @@ const microbeScenes=(()=>{
     GOGAT:{left:[["akg","b-o"],["gln","c0 c0-c1"]],right:[["glu","b-n","2 × L-Glutamate"]],change:"The amide nitrogen of glutamine becomes the amino group of a second glutamate."},
     FNR:{left:[["nadOx","c4"]],right:[["nadh",hydride]],change:"Two reduced ferredoxins supply the electrons for reduction of NAD⁺ at C4."},
     "QA / QB":qReduction,
-    "bo₃":{left:[["qh2",qMarks],["o2","a-b"]],right:[["q",qMarks],["h2o",""]],change:"Ubiquinol donates electrons to the oxidase. The O–O bond is cleaved and water is released."},
+    "bo₃":{left:[["qh2",qMarks,"2 × Ubiquinol"],["o2","a-b"]],right:[["q",qMarks,"2 × Ubiquinone"],["h2o","","2 × Water"]],change:"Two ubiquinols donate four electrons. The oxidase cleaves the O–O bond and reduces one O₂ to two water molecules."},
     CIII:qOxidation,
     CIV:{left:[["o2","a-b"]],right:[["h2o","","2 × Water"]],change:"Four electrons from reduced cytochrome c reduce one O₂ to two water molecules."}
   };
@@ -8766,10 +8768,10 @@ const microbeScenes=(()=>{
       ["fbp","gap","FBA","Fructose-bisphosphate aldolase","Fructose 1,6-BP ⇌ GAP + DHAP",{rev:true,output:"dhap",note:"One six-carbon sugar gives two three-carbon phosphates. TPI converts DHAP into a second GAP."}],
       ["dhap","gap","TPI","Triose phosphate isomerase","DHAP ⇌ GAP",{...rev,...ymodel("1YPI","Triose phosphate isomerase")}],
       ["gap","bpg","GAPDH","Glyceraldehyde-3-phosphate dehydrogenase","GAP + NAD⁺ + Pᵢ ⇌ 1,3-BPG + NADH + H⁺",{rev:true,links:yeast?["nadOx"]:[],output:"nadh",crossType:"redox"}],
-      ["bpg","pg3","PGK","Phosphoglycerate kinase","1,3-BPG + ADP ⇌ 3-PG + ATP",{rev:true,links:["atp"],crossType:"energy",...ymodel("3PGK","Phosphoglycerate kinase")}],
+      ["bpg","pg3","PGK","Phosphoglycerate kinase","1,3-BPG + ADP ⇌ 3-PG + ATP",{rev:true,...(yeast?{output:"catp"}:{links:["atp"]}),crossType:"energy",...ymodel("3PGK","Phosphoglycerate kinase")}],
       ["pg3","pg2","PGM","Phosphoglycerate mutase","3-PG ⇌ 2-PG",rev],
       ["pg2","pep","ENO","Enolase","2-PG ⇌ PEP + H₂O",{...rev,...ymodel("1ONE","Enolase")}],
-      ["pep","pyr","PK","Pyruvate kinase","PEP + ADP → pyruvate + ATP",{links:["atp"],crossType:"energy",note:"Two trioses yield two pyruvates. With ATP-dependent glucose phosphorylation, glycolysis yields two net ATP per glucose."}]
+      ["pep","pyr","PK","Pyruvate kinase","PEP + ADP → pyruvate + ATP",{links:[yeast?"catp":"atp"],crossType:"energy",note:"Two trioses yield two pyruvates. With ATP-dependent glucose phosphorylation, glycolysis yields two net ATP per glucose."}]
     ],carbon);
     put("carb",cyt,[["pgl",-8.1,6.17],["pg6",yeast?-4.05:-3.5,6.17,"pg6","6-Phosphogluconate"],["ru5p",yeast?-3.35:-3.5,4.8],["r5p",-7.7,4.8]]);
     put("energy",cyt,[["nadph",yeast?-5.06:.25,yeast?3.35:5.48,"nadph","NADPH","Reducing power for biosynthesis and antioxidant defenses.",true]]);
@@ -8846,14 +8848,17 @@ const microbeScenes=(()=>{
     ]);
     const oxidase=yeast?"CIV":"bo₃";
     path("Respiratory chain",mem,"energy","cat",[
-      [yeast?"mnadh":"nadh","qh2",yeast?"Ndi1":"NDH-1",yeast?"Internal NADH dehydrogenase":"NADH dehydrogenase I","NADH + H⁺ + Q → NAD⁺ + QH₂",
-        {...et,site:yeast?[2.45,-5.97]:[-5.69,-6.91],cofactor:yeast?"FAD":"FMN and Fe–S centers",paper:yeast?7338081:21694,
-        note:yeast?"The matrix-facing Ndi1 of budding yeast transfers electrons to quinone without pumping protons. It replaces the complex I entry familiar from mammalian mitochondria.":"Complex I couples reduction of quinone to proton translocation toward the periplasm. Compare the second entry through succinate dehydrogenase.",
+      [yeast?"mnadh":"nadh","qh2",yeast?"Ndi1":"NDH-1",yeast?"Internal NADH dehydrogenase":"NADH dehydrogenase I",
+        yeast?"NADH + H⁺ + Q → NAD⁺ + QH₂":"NADH + Q + 5 H⁺(cytosol) → NAD⁺ + QH₂ + 4 H⁺(periplasm)",
+        {...et,site:yeast?[2.45,-5.97]:[-5.69,-6.91],cofactor:yeast?"FAD":"FMN and Fe–S centers",paper:yeast?7338081:3198357,
+        links:yeast?[]:["pmf"],
+        note:yeast?"The matrix-facing Ndi1 of budding yeast transfers electrons to quinone without pumping protons. It replaces the complex I entry familiar from mammalian mitochondria.":"For each NADH oxidized, complex I pumps four H⁺ from the cytosol to the periplasm. The fifth cytosolic H⁺ in the equation accounts for the net reduction of Q to QH₂.",
         proteins:[yeast?pdb("4G9K","Ndi1",sc,"Matrix-facing alternative dehydrogenase","Ndi1"):pdb("7NYR","Respiratory complex I",ec,"NADH to ubiquinone","I")]}],
       ...(yeast?[["qh2","cytc","CIII","Cytochrome bc₁ complex","QH₂ + 2 cyt c (ox.) + 2 H⁺matrix → Q + 2 cyt c (red.) + 4 H⁺IMS",{...et,links:["pmf"],note:"The Q cycle couples oxidation of one net QH₂ to reduction of two mobile cytochrome c molecules.",proteins:[pdb("1EZV","Cytochrome bc₁",sc,"Complex III","III")]}]]:[]),
       [yeast?"cytc":"qh2","h2o",oxidase,yeast?"Cytochrome c oxidase":"Cytochrome bo₃ ubiquinol oxidase",
-        yeast?"4 cyt c (red.) + O₂ + 8 H⁺(matrix) → 4 cyt c (ox.) + 2 H₂O + 4 H⁺(IMS)":"2 QH₂ + O₂ → 2 Q + 2 H₂O",
-        {...et,site:yeast?[9.34,-5.96]:[3.98,-7.01],input:"o2",output:"pmf",note:(yeast?"Reduced cytochrome c delivers electrons from complex III.":"This terminal oxidase accepts electrons directly from ubiquinol. E. coli can also use other oxidases.")+" Oxygen is reduced to water. Proton pumping contributes to the gradient shown separately.",paper:yeast?7338081:21694,
+        yeast?"4 cyt c (red.) + O₂ + 8 H⁺(matrix) → 4 cyt c (ox.) + 2 H₂O + 4 H⁺(IMS)":"2 QH₂ + O₂ + 8 H⁺(cytosol) → 2 Q + 2 H₂O + 8 H⁺(periplasm)",
+        {...et,site:yeast?[9.34,-5.96]:[3.98,-7.01],input:"o2",output:"pmf",paper:yeast?7338081:10037687,
+        note:yeast?"Reduced cytochrome c delivers electrons from complex III. Oxygen is reduced to water. Proton pumping contributes to the gradient shown separately.":"Per O₂ reduced, bo₃ pumps four H⁺ into the periplasm. Oxidation of two QH₂ releases four more H⁺ there. Four additional cytosolic H⁺ are used to form water.",
         proteins:[yeast?pdb("7Z10","Cytochrome c oxidase",sc,"Isolated complex IV","IV"):pdb("7CUB","Cytochrome bo₃",ec,"Terminal oxidase","bo₃")]}],
       ["pmf","atp","ATP synthase","F₀F₁ ATP synthase","ADP + Pᵢ → ATP + H₂O",{site:yeast?[11.97,-5.77]:[10.75,-6.85],crossType:"energy",note:yeast?"Protons return to the matrix through F₀. Rotation drives ATP formation in F₁.":ATPnote,proteins:[yeast?pdb("6B8H","ATP synthase",sc,"Mosaic model of complex V","V"):bactATP]}]
     ],respiration);
@@ -8939,7 +8944,6 @@ const microbeScenes=(()=>{
     protein("Ndi1","Ndi1","peri",1.44,-6.61,1.2);
     protein("CIII","III","dimer",7.42,-6.28,1.08,"down");
     put("energy",cyt,[["nadh",-5.96,1.65],["nadOx",-8.92,-2,"nadOx","NAD⁺","Regenerated when alcohol dehydrogenase reduces acetaldehyde."],["catp",-9.94,.18,"atp","ATP (cytosol)"]]);
-    for(const r of m.scene.reactions)if(["PGK","PK"].includes(r.code)){r.links=["catp"];if(r.code==="PGK")r.output="catp";}
     put("energy",mat,[["mnadh",1.1,-3.13,"nadh","NADH (matrix)",undefined,true]]);
     put("energy","Intermembrane space",[["cytc",7.43,-7.66,null,"Cytochrome c","Reduced cytochrome c carries one electron to complex IV."]]);
     put("carb",mat,[["mpyr",.48,1.94,"pyr","Pyruvate"]]);
@@ -9075,7 +9079,7 @@ const microbeScenes=(()=>{
     protein("NifHDK","NifHDK","psii",3.5,2.41,1.07);
     protein("Lb","Lb","peri",-9.57,-3.14,.92);
     caption("Legume root nodule",0,-6.65,"#477965");
-    put("carb",host,[["sucrose",-10.9,5.32,"sucrose","Sucrose"],["pep",-10.9,4.02],["oaa",-10.9,2.67],["mal",-10.9,1.3,"mal","Malate (plant)",undefined,true]]);
+    put("carb",host,[["sucrose",-10.9,5.32,"suc","Sucrose"],["pep",-10.9,4.02],["oaa",-10.9,2.67],["mal",-10.9,1.3,"mal","Malate (plant)",undefined,true]]);
     put("carb",bac,[["malB",-4.55,1.3,"mal","Malate",undefined,true]]);
     put("core",host,[["o2",-11,-1.78],["lb",-11,-4.44,null,"Oxy-leghemoglobin","Leghemoglobin stores reversibly bound O₂ in the host cytoplasm."]]);
     put("energy",bac,[["bO",-4.4,-1.13,"o2","O₂ (free)"],["red",-1.17,1.3,null,"Reducing power","Carbon oxidation supports both respiration and the supply of electrons to nitrogenase."],["fd",-.67,2.66,null,"Reduced Fd","Ferredoxin or flavodoxin can supply the Fe protein."],["atp",2.16,-1.66,"atp","ATP",undefined,true]]);
